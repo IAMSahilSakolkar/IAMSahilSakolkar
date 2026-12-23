@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./banner.svg" alt="YOUR NAME: engineer, builder, inventor" width="100%">
+  <img src="./banner.svg" alt="Sahil Sakolkar: engineer, builder, inventor" width="100%">
 </p>
 
 ### `> whoami`
 
 ```yaml
-operator : YOUR NAME
+operator : Sahil Sakolkar
 role     : Full-stack engineer        # change me
 base     : Your City
 mission  : Turning wild ideas into working machines
