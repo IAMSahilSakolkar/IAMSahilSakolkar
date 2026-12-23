@@ -14,7 +14,7 @@
   <rect class="scan" y="0" width="900" height="3" fill="#38d9ff" opacity=".15"/>
   <path d="M20 50V20H50 M850 20H880V50 M880 210V240H850 M50 240H20V210" stroke="#38d9ff" stroke-width="2" fill="none"/>
   <text x="50" y="70" font-size="14" class="c">&gt; SYSTEM ONLINE <tspan class="blink">●</tspan></text>
-  <text x="50" y="128" font-size="44" font-weight="bold">YOUR NAME</text>
+  <text x="50" y="128" font-size="44" font-weight="bold">Sahil Sakolkar</text>
   <text x="50" y="164" font-size="18" class="a">ENGINEER // BUILDER // INVENTOR</text>
   <text x="50" y="206" font-size="14" opacity=".7">Prototype. Break. Rebuild. Ship.</text>
   <g fill="none" stroke="#38d9ff">
