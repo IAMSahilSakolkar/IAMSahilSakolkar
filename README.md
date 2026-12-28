@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg" width="100%" alt="Sahil Sakolkar, aspiring AI engineer and agentic AI builder. An agent loop: plan, act, observe, remember.">
+  <img src="./hero.svg" width="100%" alt="Sahil Sakolkar, aspiring AI engineer and agentic AI builder. An agent loop: plan, act, observe, remember.">
 </p>
 
 <p align="center">
@@ -31,46 +31,16 @@ The territory I am exploring, and the question I am asking in each part of it.
 
 ## Projects
 
-### Quantum Field
-An interactive introduction to quantum physics with a built-in AI tutor.
+<a href="https://github.com/IAMSahilSakolkar/Cadence"><img src="./cadence.svg" width="100%" alt="Cadence"></a>
+<p align="right"><a href="https://github.com/IAMSahilSakolkar/Cadence">Repository</a> &nbsp;&nbsp; <a href="https://cadence-simpply.vercel.app">Live site</a></p>
 
-**Problem:** quantum ideas are hard to picture from slides alone.
+<a href="https://github.com/IAMSahilSakolkar/quantum-physics"><img src="./quantum.svg" width="100%" alt="Quantum Field"></a>
+<p align="right"><a href="https://github.com/IAMSahilSakolkar/quantum-physics">Repository</a></p>
 
-- Topics with visual demos, calculators with live graphs, and a particle / wave view
-- Tutor powered by the Gemini API, called from a server route so the key stays private
+<img src="./gestureos.svg" width="100%" alt="GestureOS">
 
-**Stack:** Next.js, TypeScript, React, Three.js, Recharts, Gemini API  
-**Status:** In active development · [Repository](https://github.com/IAMSahilSakolkar/quantum-physics)
-
-### GestureOS
-An AI-powered virtual desktop.
-
-**Problem:** exploring how to use a computer beyond mouse and keyboard.
-
-- Hand gesture, voice, mouse and keyboard input
-- Claude as the built-in assistant
-
-**Stack:** React, TypeScript, Three.js, WebGL, MediaPipe, Claude API, Vercel  
-**Status:** Interface redesign in progress
-
-### Cadence
-A productivity workspace organised into My Day, Workspace, Growth and Intelligence.
-
-**Problem:** plans, work and progress tend to live in separate places.
-
-- Folder-shelf interface with layered, frosted-glass depth
-- Motion that respects reduced-motion settings
-
-**Stack:** Next.js, TypeScript, Motion  
-**Status:** In development
-
-### Portfolio
-My personal site, with a 3D driving scene.
-
-**Problem:** a list of links says little about how someone builds.
-
-**Stack:** React, WebGL  
-**Status:** Live · [Visit](https://simpplysahil.vercel.app/) · [Repository](https://github.com/IAMSahilSakolkar/simpplysahil)
+<a href="https://github.com/IAMSahilSakolkar/simpplysahil"><img src="./portfolio.svg" width="100%" alt="Portfolio"></a>
+<p align="right"><a href="https://github.com/IAMSahilSakolkar/simpplysahil">Repository</a> &nbsp;&nbsp; <a href="https://simpplysahil.vercel.app/">Live site</a></p>
 
 ## Stack
 
@@ -83,6 +53,7 @@ My personal site, with a 3D driving scene.
 
 ## On the bench
 
+- Building the next stages of Cadence
 - Making GestureOS clearer and calmer to use
 - Extending Quantum Field and its tutor
 - Studying tool calling, agent memory and retrieval
