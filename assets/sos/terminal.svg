@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 145" width="900" height="145">
+<style>.d{opacity:0;animation:d .2s forwards}@keyframes d{to{opacity:1}}
+.s{animation:s 6s linear infinite}@keyframes s{from{transform:translateY(0)}to{transform:translateY(190px)}}
+.b{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}</style>
+<defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#343434" stroke-opacity=".45"/></pattern></defs>
+<rect width="900" height="145" fill="#111111"/><rect width="900" height="145" fill="url(#g)"/>
+<rect x="1" y="1" width="898" height="143" fill="none" stroke="#800020" stroke-width="2"/><text x="30" y="45" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" fill="#F5F0E6" xml:space="preserve" class="d" style="animation-delay:0s">&gt; help      about  projects  analytics  github  contact</text><text x="30" y="75" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" fill="#F5F0E6" xml:space="preserve" class="d" style="animation-delay:1s">&gt; about     AI/ML student, developer, dreamer</text><text x="30" y="105" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" fill="#B5122A" xml:space="preserve" class="d" style="animation-delay:2s">engineer. innovate. automate.</text><rect class="b" x="30" y="115" width="10" height="17" fill="#B5122A"/></svg>

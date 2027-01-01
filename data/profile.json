@@ -1,0 +1,17 @@
+{
+ "user": "IAMSahilSakolkar",
+ "portfolio": "https://simpplysahil.vercel.app/",
+ "linkedin": "https://www.linkedin.com/in/sahil-sakolkar-20am1508",
+ "instagram": "https://www.instagram.com/_simpplysahil/",
+ "email": "sahilsakolkar000@gmail.com",
+ "quotes": ["I Build what I want to use."],
+ "milestones": [],
+ "projects": [
+  {"title":"GestureOS","repo":"GestureOS","status":"","art":[
+   "        _   _   _","       | | | | | | _","       | | | | | || |","    _  | |_| |_| || |","   \\ \\ |            |","    \\ \\/    (o)     |","     \\              /","      \\____________/"]},
+  {"title":"Personal AI Agent","repo":"Personal-AI-Agent","status":"","art":[
+   "        o----o----o","         \\  / \\  /","       .--[======]--.","       |  (0)  (0)  |","       |     /\\     |","       |   [||||]   |","       '---._||_.---'","        o----''----o"]},
+  {"title":"Language of Love","repo":"Language-of-Love","status":"","art":[
+   "       .:::.   .:::.","      :::::::.:::::::","      :::::::::::::::","      ':::::::::::::'","        ':::::::::'","          ':::::'","            ':'","       --<-<-<{@"]}
+ ]
+}
