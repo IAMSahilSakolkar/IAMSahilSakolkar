@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds README.md and assets/sos/*.svg from data/profile.json and the GitHub API.
 Missing data is shown as unavailable, never estimated."""
-import base64, datetime as dt, json, os, re, urllib.request
+import base64, datetime as dt, json, os, random, re, urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
 from fontTools.ttLib import TTFont
@@ -33,8 +33,10 @@ def save(name, h, body):
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 {h}" width="900" height="{h}">
 <style>.d{{opacity:0;animation:d .2s forwards}}@keyframes d{{to{{opacity:1}}}}
 .s{{animation:s 6s linear infinite}}@keyframes s{{from{{transform:translateY(0)}}to{{transform:translateY(190px)}}}}
+.o{{animation:o .2s forwards}}@keyframes o{{to{{opacity:0}}}}
+.f{{animation:f 2.4s ease-in-out infinite}}@keyframes f{{50%{{opacity:.25}}}}
 .b{{animation:b 1s steps(1) infinite}}@keyframes b{{50%{{opacity:0}}}}
-@media(prefers-reduced-motion:reduce){{*{{animation:none!important;opacity:1!important}}}}</style>
+@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}.d{{opacity:1}}.o{{opacity:0}}}}</style>
 <defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="{PANEL}" stroke-opacity=".45"/></pattern></defs>
 <rect width="900" height="{h}" fill="{BG}"/><rect width="900" height="{h}" fill="url(#g)"/>
 <rect x="1" y="1" width="898" height="{h-2}" fill="none" stroke="{DEEP}" stroke-width="2"/>{body}</svg>'''
@@ -56,6 +58,8 @@ def fetch():
         if raw is None: repos = None; break
         batch = json.loads(raw); repos += batch; page += 1
         if len(batch) < 100: break
+    if repos is not None:
+        repos = [r for r in repos if not re.search("gesture", r["name"] + str(r["description"]), re.I)]
     cal = None
     if TOKEN:
         q = "query($u:String!){user(login:$u){contributionsCollection{totalCommitContributions contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}"
@@ -70,11 +74,19 @@ def hero(avatar):
         pic = f'<image x="620" y="60" width="220" height="220" href="data:image/{mime};base64,{base64.b64encode(avatar).decode()}"/>'
     corners = "".join(f'<path d="{d}" fill="none" stroke="{RED}" stroke-width="3"/>' for d in
         ("M606 76V46H636", "M824 46H854V76", "M606 264V294H636", "M824 294H854V264"))
-    save("hero", 340, text("S//OS — CRIMSON PROTOCOL", 40, 50, 13, RED)
-      + head("Building", 38, 130, 82) + head("Intelligence.", 38, 198, 82, RED)
-      + text("Sahil Sakolkar", 40, 232, 18) + text("AI/ML Student · Developer · Dreamer", 40, 256)
-      + text("Exploring agentic systems, building intelligent solutions", 40, 286, 13, "#bdb8b0")
-      + text("and pushing the boundaries of technology.", 40, 305, 13, "#bdb8b0")
+    # each character shows a random symbol, then decrypts in turn
+    code, n = "", 0
+    for row, line in enumerate(["i want to build", "what i want to use"]):
+        for col, ch in enumerate(line):
+            if ch == " ": continue
+            x, y, t = 40 + col*28, 120 + row*60, .6 + n*.09
+            code += text(random.choice("{}[]/*-+#<>_\\"), x, y, 44, IVORY, f'font-weight="700" class="o" style="animation-delay:{t:.2f}s"')
+            code += text(ch, x, y, 44, IVORY, f'font-weight="700" class="d" style="animation-delay:{t:.2f}s"')
+            n += 1
+    save("hero", 400, code + head("Sahil Sakolkar", 38, 260, 58, RED)
+      + text("AI/ML STUDENT | DEVELOPER | AGENTIC AI ENTHUSIAST", 40, 295, 15)
+      + text("Engineering intelligent systems, exploring autonomy", 40, 330, 13, "#bdb8b0")
+      + text("and building what I believe should exist.", 40, 350, 13, "#bdb8b0")
       + pic + corners + f'<rect class="s" x="620" y="65" width="220" height="2" fill="{RED}"/>')
 
 def analytics(repos, cal):
@@ -125,7 +137,7 @@ def analytics(repos, cal):
     save("analytics", 575, b)
 
 def matrix(p, repo, idx):
-    b = head(p["title"], 30, 55, 46)
+    b = head(p["title"], 30, 55, 38)
     if repo:
         desc = repo["description"] or "No description on GitHub."
         tags = ", ".join(([repo["language"]] if repo["language"] else []) + repo.get("topics", [])) or "no tags"
@@ -134,31 +146,33 @@ def matrix(p, repo, idx):
         info = ["No matching public repository found."]
     info += ["status (manual): " + (p.get("status") or "not set")]
     b += "".join(text(l, 30, 90+i*20, 13) for i, l in enumerate(info))
-    # art decodes character by character, row by row
-    n = 0
-    for row, line in enumerate(p["art"]):
-        for col, ch in enumerate(line):
-            if ch != " ":
-                b += text(ch, 560+col*10, 50+row*22, 17, RED if row % 2 == 0 else IVORY, f'class="d" style="animation-delay:{.5+n*.012:.3f}s"')
-                n += 1
+    # character matrix: pattern and symbol set differ per project
+    sym = ["01<>", "#@%&", "{}[]", "*+/-"][idx % 4]
+    for y in range(9):
+        for x in range(21):
+            X, Y = x-10, (y-4)*2
+            v = [abs(X)+abs(Y), max(abs(X), abs(Y)), (X*X+Y*Y) >> 3, X+Y+40][idx % 4]
+            if v % 4 < 2:
+                b += text(random.choice(sym), 590+x*13, 45+y*20, 15, RED if v % 8 < 2 else IVORY, f'class="f" style="animation-delay:{(x+y)*.08:.2f}s"')
     save(f"project-{idx}", 240, b)
 
 def panels():
     q = CFG["quotes"]
-    b = head("Field Notes // Personal Philosophy", 30, 55, 40)
+    b = head("Field Notes // Personal Log", 30, 55, 40)
+    if not q: b += text("> awaiting first log entry_", 30, 105, 18)
     for i, s in enumerate(q):
         b += "".join(text(c, 30+j*13.2, 105+i*55, 22, extra=f'class="d" style="animation-delay:{i*2+j*.07:.2f}s"') for j, c in enumerate(f"“{s}”"))
         b += text("— Sahil Sakolkar", 30, 130+i*55, 13, RED)
-    save("philosophy", 100+len(q)*55, b)
-    cmds = ["help      about  projects  analytics  github  contact", "about     AI/ML student, developer, dreamer", "engineer. innovate. automate."]
+    save("philosophy", 100+max(len(q),1)*55, b)
+    cmds = ["help      about  projects  analytics  github  contact", "about     AI/ML student, developer", "engineer. innovate. automate."]
     b = "".join(text(("> " if i < 2 else "") + c, 30, 45+i*30, 15, IVORY if i < 2 else RED, f'class="d" style="animation-delay:{i}s"') for i, c in enumerate(cmds))
     save("terminal", 145, b + f'<rect class="b" x="30" y="115" width="10" height="17" fill="{RED}"/>')
 
 def readme(repos):
     u = f"https://github.com/{USER}"
     img = lambda n, alt: f'<img src="assets/sos/{n}.svg" width="100%" alt="{escape(alt, {chr(34): "&quot;"})}">'
-    md = [img("hero", "Sahil Sakolkar. Building intelligence. AI/ML student, developer, dreamer."), "",
-          '<p align="center"><a href="#projects">Projects</a> · <a href="#analytics">Analytics</a> · <a href="#terminal">Terminal</a> · <a href="#contact">Contact</a></p>', "", "## Projects", ""]
+    md = [img("hero", "i want to build what i want to use. Sahil Sakolkar, AI/ML student and developer."), "",
+          '<p align="center"><a href="#projects">Projects</a> · <a href="#analytics">Analytics</a> · <a href="#terminal">Terminal</a> · <a href="#contact">Contact</a></p>', "", "## Mission profile", "", "- Education: first-year BTech, AI and Machine Learning", "- Focus: AI/ML, agentic AI, automation and web development", "", "## Projects", ""]
     byname = {r["name"].lower(): r for r in repos or []}
     for i, p in enumerate(CFG["projects"]):
         r = byname.get(p["repo"].lower())
@@ -168,6 +182,8 @@ def readme(repos):
     recent = sorted((r for r in repos or [] if r["name"].lower() not in used and not r["fork"]), key=lambda r: r["pushed_at"], reverse=True)[:6]
     if recent:
         md += ["### Recently updated", ""] + [f'- [{r["name"]}]({r["html_url"]}), last push {r["pushed_at"][:10]}' for r in recent] + [""]
+    langs = sorted({r["language"] for r in repos or [] if r["language"]})
+    md += ["## Tech arsenal", "", "| Area | Tools |", "| --- | --- |"] + [f"| {k} | {', '.join(v)} |" for k, v in {"Programming languages": langs, **CFG["arsenal"]}.items() if v] + [""]
     md += ["## Analytics", "", img("analytics", "GitHub analytics dashboard"), ""]
     if CFG["milestones"]:
         md += ["### Development progress (maintained by hand)", ""] + [f"- {m}" for m in CFG["milestones"]] + [""]
