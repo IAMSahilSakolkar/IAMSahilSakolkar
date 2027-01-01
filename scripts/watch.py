@@ -59,7 +59,14 @@ def H(s, x, y, size, fill=IVORY):
     return f'<g fill="{fill}" transform="translate({x} {y}) scale({k} {-k})">{p}</g>'
 
 def panel(y, h, title, x=20, w=860):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{DEEP}" stroke-dasharray="6 4"/><rect x="{x+14}" y="{y-12}" width="{len(title)*13+16}" height="24" fill="{BG}"/>' + H(title, x+22, y+8, 28, RED)
+    t = f"+--[ {title} ]"
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{DEEP}" stroke-dasharray="6 4"/>'
+            f'<rect x="{x+10}" y="{y-9}" width="{len(t)*7.9+8}" height="18" fill="{BG}"/>' + T(t, x+14, y+4, 13, RED))
+
+def commits_log():
+    raw = get(f"https://api.github.com/search/commits?q=author:{USER}&sort=author-date&per_page=30")
+    return [(c["commit"]["author"]["date"][:10], c["repository"]["name"], c["commit"]["message"].split("\n")[0])
+            for c in json.loads(raw)["items"] if c["repository"]["name"] != USER and not re.search("gesture", c["repository"]["name"] + c["commit"]["message"], re.I)][:5] if raw else []
 
 def header():
     b, glyphs = "", "01<>{}[]#@%&*+-/\\|"
@@ -80,8 +87,15 @@ def header():
 
 def build(rs, days, commits, prs, avatar):
     b = header()
+    b += T(f"root@s-os:~# ./build --subject {USER}", 25, 168, 12)
+    for i, job in enumerate(["profile", "projects", "matrix", "telemetry"]):
+        yy, t = 190+i*18, .4+i*.5
+        noise = "".join(random.choice("01{}[]<>#*+-/|") for _ in range(70))
+        b += (T(job, 25, yy, 12, RED) + T(noise, 125, yy, 12, DEEP, f'class="o" style="animation-delay:{t+1}s"')
+              + T("#"*70, 125, yy, 12, RED, f'class="d" style="animation-delay:{t+1}s"') + T("[ DONE ]", 810, yy, 12, IVORY, f'class="d" style="animation-delay:{t+1}s"'))
+    b += '<g transform="translate(0 100)">'
     # identity
-    b += panel(175, 210, "Subject")
+    b += panel(175, 210, "SUBJECT DOSSIER")
     x = 45
     if avatar:
         mime = "png" if avatar[:4] == b"\x89PNG" else "jpeg"
@@ -107,36 +121,69 @@ def build(rs, days, commits, prs, avatar):
     stats = [(sum(c for _, c in days) if days else None, "contributions"), (commits, "commits"), (prs, "pull requests"),
              (f"{now}d" if days else None, "streak now"), (f"{best}d" if days else None, "streak best")]
     stats = [s for s in stats if s[0] is not None]
-    b += panel(415, 95, "Telemetry")
+    b += panel(415, 95, "TELEMETRY // LAST 365 DAYS")
     for i, (v, k) in enumerate(stats):
         xx = 45 + i*(830/len(stats)); b += T(v, xx, 468, 30, IVORY, 'font-weight="700"') + T("> " + k, xx, 490, 11, RED)
     # repositories
     show = rs[:12]
     y = 540
-    b += panel(y, 40 + len(show)*22, "Tracked Assets")
+    b += panel(y, 30 + len(show)*22, "TRACKED ASSETS")
     for i, r in enumerate(show):
-        yy = y+42+i*22; d = r["desc"] or "-"
+        yy = y+30+i*22; d = r["desc"] or "-"
         b += T(f"{i+1:02}", 40, yy, 12, RED) + T(r["name"][:30], 72, yy, 12) + T(d[:52] + (".." if len(d) > 52 else ""), 305, yy, 12, DIM) + T(r["lang"], 770, yy, 12, DIM)
-    y += 70 + len(show)*22
+    y += 60 + len(show)*22
+    # ASCII character matrix: one identity per project
+    cards = rs[:8]; rows = (len(cards)+3)//4
+    b += panel(y, 20 + rows*150, "CHARACTER MATRIX // PROJECT ID")
+    for n, r in enumerate(cards):
+        cx, cy = 42+(n%4)*210, y+30+(n//4)*150
+        sym = ["01<>", "#@%&", "{}[]", "*+/-"][n%4]
+        for gy in range(7):
+            for gx in range(17):
+                X, Y = gx-8, (gy-3)*2
+                v = [abs(X)+abs(Y), max(abs(X), abs(Y)), (X*X+Y*Y)>>3, X+Y+40][n%4]
+                if v % 4 < 2:
+                    b += T(random.choice(sym), cx+gx*10, cy+gy*15, 12, RED if v%8 < 2 else IVORY, f'class="f" style="animation-delay:{(gx+gy)*.1:.1f}s"')
+        b += T(r["name"][:22], cx, cy+120, 12, RED)
+    y += 50 + rows*150
     # languages
     total = sum(langs.values())
-    b += panel(y, 40 + len(top[:5])*26, "Signal Analysis")
+    b += panel(y, 40 + len(top[:5])*26, "SIGNAL ANALYSIS")
     for i, (n, c) in enumerate(top[:5]):
         yy = y+44+i*26; w = 600*c/total
         b += T(n, 45, yy) + f'<rect x="170" y="{yy-11}" width="600" height="12" fill="#262626"/><rect class="grow" x="170" y="{yy-11}" width="{w}" height="12" fill="{RED}"/>' + T(f"{100*c/total:.0f}%", 790, yy)
     y += 70 + len(top[:5])*26
-    # activity grid
+    b += panel(y, 85, "TECH ARSENAL")
+    b += T("languages".ljust(13, "."), 45, y+35, 13, DIM) + T("  ".join(f"[{n}]" for n, _ in top), 165, y+35)
+    b += T("platforms".ljust(13, "."), 45, y+62, 13, DIM) + T("[GitHub]  [Vercel]", 165, y+62)
+    y += 115
     if days:
-        b += panel(y, 150, "Activity")
+        b += panel(y, 220, "ACTIVITY SURVEILLANCE // 3D")
         first = dt.date.fromisoformat(days[0][0]); peak = max(c for _, c in days) or 1
+        cells = []
         for d, c in days:
             off = (dt.date.fromisoformat(d) - first).days + first.isoweekday() % 7
-            col = "#262626" if not c else DEEP if c <= peak/3 else RED if c <= peak*2/3 else IVORY
-            b += f'<rect x="{45+off//7*15}" y="{y+28+off%7*15}" width="11" height="11" fill="{col}"/>'
-        y += 180
+            cells.append((off//7, off%7, c))
+        for w, j, c in sorted(cells, key=lambda q: (q[1], q[0])):
+            hh = 3 + 50*c/peak if c else 2
+            xx, yy = 110+w*13.5-j*9, y+80+w*1.2+j*9
+            b += (f'<path d="M{xx} {yy-hh}v{hh}l11 1v{-hh}z" fill="{DEEP if c else "#222"}"/><path d="M{xx+11} {yy+1-hh}v{hh}l-7 6v{-hh}z" fill="#3d0010"/>'
+                  f'<path d="M{xx} {yy-hh}l11 1l-7 6l-11 -1z" fill="{RED if c else "#343434"}"/>')
+        y += 250
+    log = commits_log()
+    if log:
+        b += panel(y, 25 + len(log)*22, "INTERCEPT LOG // LATEST COMMITS")
+        for i, (d, r, m) in enumerate(log):
+            b += T(f"[{d}] {r[:24]} :: {m[:55]}", 45, y+30+i*22, 12)
+        y += 55 + len(log)*22
+    b += panel(y, 60, "FIELD NOTES // PERSONAL LOG") + T("> awaiting first log entry_", 45, y+36, 13, DIM)
+    y += 90
+    b += panel(y, 85, "TERMINAL") + T("> help     about  projects  arsenal  github  contact", 45, y+33) + T("engineer. innovate. automate.", 45, y+62, 13, RED)
+    y += 115
     b += T("data: " + dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), 25, y, 11, DIM) + f'<rect class="blink" x="870" y="{y-11}" width="8" height="13" fill="{RED}"/>'
-    h = y + 20
-    css = ".d{opacity:0;animation:d .1s forwards}.o{animation:o .1s forwards}@keyframes d{to{opacity:1}}@keyframes o{to{opacity:0}}.rain{animation:r linear infinite}@keyframes r{from{transform:translateY(-175px)}to{transform:translateY(160px)}}.sweep{animation:s 3s linear infinite}@keyframes s{to{transform:translateY(158px)}}.grow{transform-origin:170px;animation:g 1.5s ease-out}@keyframes g{from{transform:scaleX(0)}}.blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.d{opacity:1}.o,.rain{opacity:0}}"
+    b += '</g>'
+    h = y + 120
+    css = ".d{opacity:0;animation:d .1s forwards}.o{animation:o .1s forwards}@keyframes d{to{opacity:1}}@keyframes o{to{opacity:0}}.rain{animation:r linear infinite}@keyframes r{from{transform:translateY(-175px)}to{transform:translateY(160px)}}.sweep{animation:s 3s linear infinite}@keyframes s{to{transform:translateY(158px)}}.grow{transform-origin:170px;animation:g 1.5s ease-out}@keyframes g{from{transform:scaleX(0)}}.f{animation:f 2.4s ease-in-out infinite}@keyframes f{50%{opacity:.2}}.blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.d{opacity:1}.o,.rain{opacity:0}}"
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 {h}" width="900" height="{h}" font-family="ui-monospace,Menlo,Consolas,monospace"><style>{css}</style>'
            f'<defs><clipPath id="head"><rect x="10" y="10" width="880" height="140"/></clipPath><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="{BG}" opacity=".45"/></pattern>'
            '<filter id="red"><feColorMatrix type="matrix" values=".25 .6 .1 0 0  .02 .06 .01 0 0  .05 .12 .02 0 0  0 0 0 1 0"/></filter></defs>'
