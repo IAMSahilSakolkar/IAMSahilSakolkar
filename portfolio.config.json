@@ -1,0 +1,91 @@
+{
+  "identity": {
+    "name": "Sahil Sakolkar",
+    "barTitle": "SAHIL SAKOLKAR",
+    "terminalUser": "sahil",
+    "domain": "Sahil Sakolkar",
+    "tagline": "I build what I want to use.",
+    "github": "IAMSahilSakolkar",
+    "storagePrefix": "sahilsakolkar"
+  },
+  "about": {
+    "bio": "I'm Sahil, a BTech student in Artificial Intelligence and Machine Learning at SIT Pune. I like trying out ideas and turning them into working projects. I'm exploring intelligent assistants, agentic systems, automation and modern web experiences, and building my technical and problem-solving skills along the way.",
+    "extra": "Pune, Maharashtra, India"
+  },
+  "links": [
+    {
+      "label": "Email",
+      "url": "mailto:sahilsakolkar000@gmail.com"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/IAMSahilSakolkar"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/_simpplysahil/"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/sahil-sakolkar-20am1508/"
+    },
+    {
+      "label": "Website",
+      "url": "https://simpplysahil.carrd.co/"
+    }
+  ],
+  "work": [],
+  "projects": [
+    {
+      "name": "Hydra",
+      "tag": "AI assistant · TypeScript",
+      "desc": "A personal AI assistant with voice, web search and a 3D atom interface.",
+      "long": "Hydra is a Next.js app. Gemini handles answers and voice, Tavily adds optional web search, and the interface is built around a 3D atom.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "TypeScript",
+        "Next.js",
+        "React",
+        "Three.js"
+      ],
+      "url": "https://github.com/IAMSahilSakolkar/Hydra"
+    },
+    {
+      "name": "Language of Love",
+      "tag": "Creative web · Three.js",
+      "desc": "A blooming flower crafted from 23,000 instances of “I love you” across 117 native scripts.",
+      "long": "An interactive 3D typographic peony-rose that runs in the browser.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "JavaScript",
+        "Three.js",
+        "HTML"
+      ],
+      "url": "https://github.com/IAMSahilSakolkar/language-of-love"
+    },
+    {
+      "name": "F1 2026 fan site",
+      "tag": "Web · 3D",
+      "desc": "A 3D circuit and the season standings.",
+      "long": "A fan site for the 2026 Formula 1 season with a 3D circuit and standings.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [],
+      "url": "https://f1-2026-fan-site-simpply.vercel.app"
+    }
+  ],
+  "talks": [],
+  "wallRepos": [],
+  "siteStack": [
+    {
+      "name": "Vanilla JS",
+      "via": "zero-build frontend"
+    },
+    {
+      "name": "Canvas 2D",
+      "via": "intro + contribution ink"
+    }
+  ]
+}

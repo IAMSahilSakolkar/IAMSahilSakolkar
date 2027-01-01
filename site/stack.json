@@ -1,0 +1,98 @@
+{
+ "owner": "IAMSahilSakolkar",
+ "repos": 2,
+ "languages": [
+  {
+   "name": "TypeScript",
+   "bytes": 24024,
+   "repos": 1,
+   "icon": null,
+   "share": 0.4178159620167307
+  },
+  {
+   "name": "HTML",
+   "bytes": 17973,
+   "repos": 1,
+   "icon": null,
+   "share": 0.31257934920607316
+  },
+  {
+   "name": "Python",
+   "bytes": 15037,
+   "repos": 1,
+   "icon": null,
+   "share": 0.26151759161028887
+  },
+  {
+   "name": "CSS",
+   "bytes": 465,
+   "repos": 1,
+   "icon": null,
+   "share": 0.00808709716690725
+  }
+ ],
+ "tools": [
+  {
+   "name": "Three.js",
+   "repos": 2,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "React",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "Next.js",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "Tailwind CSS",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "Framer Motion",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "Vite",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  }
+ ],
+ "ai": [],
+ "site": [
+  {
+   "name": "Vanilla JS",
+   "via": "zero-build frontend",
+   "icon": null
+  },
+  {
+   "name": "Canvas 2D",
+   "via": "intro + contribution ink",
+   "icon": null
+  }
+ ],
+ "source": "git history of the public repos Hydra and language-of-love"
+}
