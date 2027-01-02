@@ -146,6 +146,9 @@ def room(y):
     for i in range(14): b += r(372+i*11, 219, 8, 4, "#222", f'class="key" style="animation-delay:{(i*5%14)*.08:.2f}s"')
     for i, x in enumerate((345, 525)):
         b += f'<g class="hand{i}">{box(x, 210, 30, 20, "#ffffff", IVORY, "#b9b4ab", 10)}</g>'
+    # open laptop: lid seen from behind, between the robot's hands
+    b += box(383, 220, 134, 62, "#d8d4cc", "#8f8a84", "#5f5b56", 8) + r(389, 164, 122, 50, IVORY)
+    b += H("S//OS", 450 - sum(GL[CMAP[ord(c)]].width for c in "S//OS")*36/FONT["head"].unitsPerEm/2, y+201, 36, RED) + r(383, 220, 134, 6, "#343434")
     b += box(600, 228, 34, 40, "#3b2012", IVORY, "#b9b4ab") + r(646, 196, 12, 22, IVORY)
     for i in range(3): b += r(611+i*5, 170-i*4, 6, 6, "#8f8a84", f'class="steam" style="animation-delay:{i*.6}s"')
     b += box(140, 228, 46, 34, "#b5603f", "#9c4a2f", "#6e3320")
@@ -155,8 +158,26 @@ def room(y):
     b += f'<path class="blip" d="M750 {y+160}h60l25 68h-110z" fill="#ffd98a" opacity=".16"/>'
     return b
 
+def matrix_title(text, y, size):
+    "matrix rain, then each Jacquard letter decrypts from random symbols (loops)"
+    k = size / FONT["head"].unitsPerEm
+    widths = [GL[CMAP[ord(c)]].width * k for c in text]
+    x = 450 - sum(widths)/2
+    rain = ""
+    for col in range(43):
+        trail = "".join(T(random.choice(G), 26+col*20, j*14, 12, RED, f'opacity="{j/12:.2f}"') for j in range(1, 11))
+        rain += f'<g class="rain" style="animation-delay:{-random.random()*6:.2f}s;animation-duration:{random.uniform(3,7):.1f}s">{trail}</g>'
+    out = f'<svg x="10" y="5" width="880" height="95" viewBox="10 5 880 95" overflow="hidden" opacity=".75">{rain}</svg>'
+    for i, (c, w) in enumerate(zip(text, widths)):
+        if c != " ":
+            d = f"animation-delay:{i*.09:.2f}s"
+            out += (f'<g class="o" style="{d}">' + T(random.choice(G), x+w/2, y-12, size*.55, RED, 'text-anchor="middle" font-weight="700"') + '</g>'
+                    + f'<g class="d" style="{d}">' + H(c, x, y, size) + '</g>')
+        x += w
+    return out
+
 def build(rs, days, commits, prs, avatar):
-    b = title("Sahil Sakolkar", 78, 78) + dec("“i want to build what i want to use”", 225, 112, 18, 12.5)
+    b = matrix_title("Sahil Sakolkar", 78, 78) + dec("“i want to build what i want to use”", 225, 112, 18, 12.5)
     b += T(f"root@s-os:~# ./swarm --build README.md --subject {USER}", 25, 145, 12)
     for i, (job, note) in enumerate([("architect","frames + assets"),("scout","dossier + sweep"),("scraper","telemetry + activity"),("painter","language signals"),("auditor","commit intercepts")]):
         y = 170+i*18; col = [RED,IVORY,"#e0793a","#d9668a","#d6a33a"][i]
@@ -172,8 +193,8 @@ def build(rs, days, commits, prs, avatar):
         if r["lang"]: langs[r["lang"]] = langs.get(r["lang"], 0) + 1
     top = sorted(langs.items(), key=lambda p: -p[1])[:5]
     b += T("SAHIL SAKOLKAR", 305, 315, 22, IVORY, 'font-weight="700"') + T("@"+USER, 305, 336, 13, RED) + T('"i want to build what i want to use"', 305, 362, 12, DIM)
-    for i, (k, v) in enumerate([("STATUS","BUILDING | LEARNING | SHIPPING"),("ROLE","AI/ML student | developer"),("EDUCATION","BTech AIML, first year"),("FOCUS","agentic AI, automation, web"),("LAST_TARGET", rs[0]["name"]),("ASSETS", f"{len(rs)} public repos")]):
-        y = 392+i*20; b += T(k.ljust(14,"."), 305, y, 12, DIM) + T(v, 420, y, 12)
+    for i, (k, v) in enumerate([("STATUS","BUILDING | LEARNING | SHIPPING"),("ROLE","AI/ML student | developer"),("EDUCATION","BTech AIML, first year"),("FOCUS","agentic AI, automation, web"),("MACHINE","ASUS Zephyrus G14"),("LAST_TARGET", rs[0]["name"]),("ASSETS", f"{len(rs)} public repos")]):
+        y = 388+i*18; b += T(k.ljust(14,"."), 305, y, 12, DIM) + T(v, 420, y, 12)
     # telemetry
     run = best = 0
     for _, c in days:
@@ -244,10 +265,11 @@ def build(rs, days, commits, prs, avatar):
     b += '</g>'
     h = y+345
     css = (".d{opacity:0;animation:d 9s infinite}.o{animation:o 9s infinite}@keyframes d{0%,14%{opacity:0}15%,100%{opacity:1}}@keyframes o{0%,14%{opacity:1}15%,100%{opacity:0}}.eye{animation:ey 4s infinite}@keyframes ey{0%,92%{opacity:1}94%,98%{opacity:.1}}.key{animation:ky 1.1s infinite}@keyframes ky{0%,12%{fill:#e5485d}20%{fill:#222}}.hand0{animation:hd .36s ease-in-out infinite alternate}.hand1{animation:hd .36s ease-in-out .18s infinite alternate}@keyframes hd{to{transform:translateY(-14px)}}.steam{animation:st 1.8s ease-out infinite}@keyframes st{from{opacity:.9}to{opacity:0;transform:translateY(-26px)}}"
+           ".rain{animation:rn linear infinite}@keyframes rn{from{transform:translateY(-140px)}to{transform:translateY(110px)}}"
            ".spin{animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.blip{animation:bl 2s infinite}@keyframes bl{50%{opacity:.25}}"
            ".scanline{animation:sl 3s linear infinite}@keyframes sl{to{transform:translateY(178px)}}.rise{animation:ri 1.6s ease-out}@keyframes ri{from{transform:scaleY(0)}}"
            + "".join(f".c{i}{{animation:c{i} {7+i}s ease-in-out infinite alternate}}@keyframes c{i}{{33%{{transform:translate({dx}px,{dy}px)}}66%{{transform:translate({-dy}px,{dx//3}px)}}}}" for i, (dx, dy) in enumerate([(110,30),(-150,50),(-90,-40),(130,-30),(-200,-20)]))
-           + "@media(prefers-reduced-motion:reduce){*{animation:none!important}.d{opacity:1}.o{opacity:0}}")
+           + "@media(prefers-reduced-motion:reduce){*{animation:none!important}.d{opacity:1}.o,.rain{opacity:0}}")
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 {h}" width="900" height="{h}" font-family="ui-monospace,Menlo,Consolas,monospace"><style>{css}</style>'
            f'<defs><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="{BG}" opacity=".45"/></pattern>'
            '<filter id="red"><feColorMatrix type="matrix" values=".3 .65 .12 0 0  .02 .06 .01 0 0  .05 .1 .02 0 0  0 0 0 1 0"/></filter></defs>'
@@ -265,3 +287,8 @@ URL = "https://iamsahilsakolkar.github.io/IAMSahilSakolkar/"
 page = ROOT/"docs/index.html"
 data = json.dumps({"repos": rs, "days": days, "log": commits_log()}).replace("</", "<\\/")
 page.write_text(re.sub(r"const D=.*?,\$=s=>", lambda m: "const D=" + data + ",$=s=>", page.read_text(encoding="utf-8"), count=1), encoding="utf-8")
+
+# clickable list of every public repo under the dashboard (HTML links: markdown is not parsed inside <p>)
+links = " · ".join(f'<a href="https://github.com/{USER}/{r["name"]}">{r["name"]}</a>' for r in rs)
+with open(ROOT/"README.md", "a", encoding="utf-8") as f:
+    f.write(f'\n<p align="center">{links}</p>\n\n<p align="center"><a href="https://github.com/{USER}?tab=repositories">all repositories</a></p>\n')
