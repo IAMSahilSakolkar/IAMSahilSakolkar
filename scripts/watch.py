@@ -106,8 +106,57 @@ def cursor(name, color, x, y, i):
     return (f'<g transform="translate({x} {y})"><g class="c{i}"><path d="M0 0l0 15l4 -4l3 7l3 -1l-3 -7h6z" fill="{color}"/>'
             f'<rect x="11" y="17" width="{len(name)*7+12}" height="15" fill="{color}"/>' + T(f"[{name}]", 14, 28, 10, BG, 'font-weight="700"') + '</g></g>')
 
+def portrait(data, x0, y0, size):
+    "the profile photo redrawn with matrix characters"
+    try: from PIL import Image
+    except ImportError:
+        import subprocess, sys
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pillow==12.0.0"]); from PIL import Image
+    import io
+    N, M = 52, 36
+    im = Image.open(io.BytesIO(data)).convert("L").resize((N, M))
+    out = ""
+    for y in range(M):
+        for x in range(N):
+            v = min(1, max(0, (im.getpixel((x, y))/255-.5)*1.35+.5))
+            ch = random.choice(["  ", "..", ":-", "+*", "10", "%&", "#@"][min(6, int(v*7))])
+            if ch != " ":
+                out += T(ch, x0+x*size/N, y0+(y+1)*size/M, 6, IVORY if v > .72 else "#e5485d" if v > .45 else RED, 'font-weight="700"')
+    return out
+
+def room(y):
+    "blocky robot coding at a desk, animated with CSS only"
+    r = lambda x, yy, w, h, c, extra="": f'<rect x="{x}" y="{y+yy}" width="{w}" height="{h}" fill="{c}" {extra}/>'
+    box = lambda x, yy, w, h, top, front, side, d=12: prism(x, y+yy, w, h, top, front, side, d)
+    b = r(22, 10, 856, 280, "#1c1215")
+    b += r(60, 35, 190, 125, DEEP) + r(68, 43, 174, 109, "#0b1026")
+    for i in range(16): b += r(78+i*37%155, 52+i*29%85, 3, 3, IVORY, f'class="blip" style="animation-delay:{i*.3:.1f}s"')
+    b += r(205, 55, 20, 20, IVORY) + box(630, 95, 200, 8, "#6b452b", "#5a3a24", "#3b2012")
+    for i, c in enumerate([RED, IVORY, DEEP, "#8f8a84", RED, "#343434", IVORY]): b += box(645+i*25, 87, 16, 40+i%3*8, c, c, "#222", 6)
+    b += r(700, 115, 85, 95, RED) + r(708, 123, 69, 79, BG)
+    for i in range(4): b += r(718+i*4, 135+i*16, 48-i*8, 5, IVORY)
+    # robot
+    b += box(400, 225, 100, 70, "#a3263a", DEEP, "#3d0010", 18)
+    b += r(447, 45, 6, 26, "#8f8a84") + box(438, 47, 24, 18, "#e5485d", RED, DEEP, 7)
+    b += box(392, 155, 116, 85, "#ffffff", IVORY, "#b9b4ab", 22) + r(402, 80, 96, 50, BG)
+    for x in (418, 464): b += r(x, 95, 18, 18, RED, 'class="eye"')
+    # desk and things
+    b += box(70, 250, 760, 22, "#6b452b", "#5a3a24", "#3b2012", 22)
+    b += box(360, 226, 180, 10, "#b9b4ab", "#8f8a84", "#6f6a64", 16)
+    for i in range(14): b += r(372+i*11, 219, 8, 4, "#222", f'class="key" style="animation-delay:{(i*5%14)*.08:.2f}s"')
+    for i, x in enumerate((345, 525)):
+        b += f'<g class="hand{i}">{box(x, 210, 30, 20, "#ffffff", IVORY, "#b9b4ab", 10)}</g>'
+    b += box(600, 228, 34, 40, "#3b2012", IVORY, "#b9b4ab") + r(646, 196, 12, 22, IVORY)
+    for i in range(3): b += r(611+i*5, 170-i*4, 6, 6, "#8f8a84", f'class="steam" style="animation-delay:{i*.6}s"')
+    b += box(140, 228, 46, 34, "#b5603f", "#9c4a2f", "#6e3320")
+    for x, h in ((128, 62), (150, 80), (174, 66)): b += box(x, 228-h+30, 26, 26, "#55a04e", "#3f7d3a", "#2c5a29", 9)
+    b += box(245, 228, 85, 12, "#e5485d", RED, DEEP) + box(250, 216, 78, 12, "#b9b4ab", "#8f8a84", "#6f6a64") + box(242, 204, 82, 12, "#a3263a", DEEP, "#3d0010")
+    b += r(783, 150, 8, 78, "#343434") + box(745, 160, 70, 24, "#e5485d", RED, DEEP)
+    b += f'<path class="blip" d="M750 {y+160}h60l25 68h-110z" fill="#ffd98a" opacity=".16"/>'
+    return b
+
 def build(rs, days, commits, prs, avatar):
-    b = title("Sahil Sakolkar", 78, 78) + T("“i want to build what i want to use”", 450, 112, 18, IVORY, 'text-anchor="middle"')
+    b = title("Sahil Sakolkar", 78, 78) + dec("“i want to build what i want to use”", 225, 112, 18, 12.5)
     b += T(f"root@s-os:~# ./swarm --build README.md --subject {USER}", 25, 145, 12)
     for i, (job, note) in enumerate([("architect","frames + assets"),("scout","dossier + sweep"),("scraper","telemetry + activity"),("painter","language signals"),("auditor","commit intercepts")]):
         y = 170+i*18; col = [RED,IVORY,"#e0793a","#d9668a","#d6a33a"][i]
@@ -116,8 +165,7 @@ def build(rs, days, commits, prs, avatar):
     # photo + dossier
     b += panel(280, 230, "CAM-01 // LIVE", 20, 250) + panel(280, 230, "SUBJECT DOSSIER", 285, 595)
     if avatar:
-        mime = "png" if avatar[:4] == b"\x89PNG" else "jpeg"
-        b += f'<image x="55" y="300" width="180" height="180" filter="url(#red)" href="data:image/{mime};base64,{base64.b64encode(avatar).decode()}"/><rect x="55" y="300" width="180" height="180" fill="url(#scan)"/><rect class="scanline" x="55" y="300" width="180" height="2" fill="{IVORY}"/>'
+        b += portrait(avatar, 55, 300, 180) + f'<rect class="scanline" x="55" y="300" width="180" height="2" fill="{IVORY}" opacity=".6"/>'
     b += T(">> FACE LOCK: SUBJECT IDENTIFIED", 40, 500, 11, RED)
     langs = {}
     for r in rs:
@@ -136,6 +184,8 @@ def build(rs, days, commits, prs, avatar):
         now += 1
     st = [(sum(c for _, c in days),"CONTRIBUTIONS"),(commits,"COMMITS"),(prs,"PULL_REQUESTS"),(f"{now}d","STREAK_NOW"),(f"{best}d","STREAK_BEST")]
     st = [v for v in st if v[0] is not None]
+    b += room(535) + panel(535, 300, "WORKSTATION // ALWAYS BUILDING")
+    b += '<g transform="translate(0 325)">'
     b += panel(535, 85, "TELEMETRY // LAST 365 DAYS")
     for i, (v, k) in enumerate(st):
         x = 45+i*830/len(st); b += T(v, x, 585, 28, IVORY, 'font-weight="700"') + T("> "+k, x, 606, 11, RED)
@@ -191,12 +241,13 @@ def build(rs, days, commits, prs, avatar):
     b += T("DATA LAST CHANGED " + dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), 25, y, 11, DIM)
     for i, (n, col, x, yy) in enumerate([("architect",RED,340,590),("scout",IVORY,700,760),("scraper","#e0793a",760,y-880),("painter","#d9668a",420,y-640),("auditor","#d6a33a",740,y-70)]):
         b += cursor(n, col, x, yy, i)
-    h = y+20
-    css = (".o{opacity:0}.nm{cursor:crosshair}.nm:hover .o{animation:o .5s backwards}.nm:hover .d{animation:d .5s backwards}@keyframes o{0%,99%{opacity:1}100%{opacity:0}}@keyframes d{0%,99%{opacity:0}100%{opacity:1}}"
+    b += '</g>'
+    h = y+345
+    css = (".d{opacity:0;animation:d 9s infinite}.o{animation:o 9s infinite}@keyframes d{0%,14%{opacity:0}15%,100%{opacity:1}}@keyframes o{0%,14%{opacity:1}15%,100%{opacity:0}}.eye{animation:ey 4s infinite}@keyframes ey{0%,92%{opacity:1}94%,98%{opacity:.1}}.key{animation:ky 1.1s infinite}@keyframes ky{0%,12%{fill:#e5485d}20%{fill:#222}}.hand0{animation:hd .36s ease-in-out infinite alternate}.hand1{animation:hd .36s ease-in-out .18s infinite alternate}@keyframes hd{to{transform:translateY(-14px)}}.steam{animation:st 1.8s ease-out infinite}@keyframes st{from{opacity:.9}to{opacity:0;transform:translateY(-26px)}}"
            ".spin{animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.blip{animation:bl 2s infinite}@keyframes bl{50%{opacity:.25}}"
            ".scanline{animation:sl 3s linear infinite}@keyframes sl{to{transform:translateY(178px)}}.rise{animation:ri 1.6s ease-out}@keyframes ri{from{transform:scaleY(0)}}"
            + "".join(f".c{i}{{animation:c{i} {7+i}s ease-in-out infinite alternate}}@keyframes c{i}{{33%{{transform:translate({dx}px,{dy}px)}}66%{{transform:translate({-dy}px,{dx//3}px)}}}}" for i, (dx, dy) in enumerate([(110,30),(-150,50),(-90,-40),(130,-30),(-200,-20)]))
-           + "@media(prefers-reduced-motion:reduce){*{animation:none!important}}")
+           + "@media(prefers-reduced-motion:reduce){*{animation:none!important}.d{opacity:1}.o{opacity:0}}")
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 {h}" width="900" height="{h}" font-family="ui-monospace,Menlo,Consolas,monospace"><style>{css}</style>'
            f'<defs><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="{BG}" opacity=".45"/></pattern>'
            '<filter id="red"><feColorMatrix type="matrix" values=".3 .65 .12 0 0  .02 .06 .01 0 0  .05 .1 .02 0 0  0 0 0 1 0"/></filter></defs>'
