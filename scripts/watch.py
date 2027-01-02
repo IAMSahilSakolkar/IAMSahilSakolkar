@@ -68,130 +68,149 @@ def commits_log():
     return [(c["commit"]["author"]["date"][:10], c["repository"]["name"], c["commit"]["message"].split("\n")[0])
             for c in json.loads(raw)["items"] if c["repository"]["name"] != USER and not re.search("gesture", c["repository"]["name"] + c["commit"]["message"], re.I)][:5] if raw else []
 
-def header():
-    b, glyphs = "", "01<>{}[]#@%&*+-/\\|"
-    for col in range(43):  # matrix rain behind the heading
-        delay = -random.random()*6
-        trail = "".join(T(random.choice(glyphs), 26+col*20, j*16, 13, RED, f'opacity="{j/12:.2f}"') for j in range(1, 11))
-        b += f'<g class="rain" style="animation-delay:{delay:.2f}s;animation-duration:{random.uniform(4,8):.1f}s">{trail}</g>'
-    b = f'<g clip-path="url(#head)" opacity=".45">{b}</g>'
-    for row, (line, size, step, y) in enumerate([("SAHIL SAKOLKAR", 54, 44, 80), ("i want to build what i want to use", 20, 14, 125)]):
-        x0 = 450 - len(line)*step/2
-        for i, ch in enumerate(line):
-            if ch == " ": continue
-            t = .5 + i*.08 + row*.8
-            base = f'font-weight="700" text-anchor="middle"'
-            b += T(random.choice(glyphs), x0+i*step+step/2, y, size, RED, f'{base} class="o" style="animation-delay:{t:.2f}s"')
-            b += T(ch, x0+i*step+step/2, y, size, IVORY, f'{base} class="d" style="animation-delay:{t:.2f}s"')
-    return b
+G = "01<>{}[]#@%&*+-/\\|"
+def dec(s, x, y, size, step, start=0, fill=IVORY):
+    "monospace text that keeps decrypting from random symbols"
+    out = ""
+    for i, ch in enumerate(s):
+        if ch == " ": continue
+        a = f'font-weight="700" text-anchor="middle" style="animation-delay:{start+i*.07:.2f}s"'
+        out += T(random.choice(G), x+i*step+step/2, y, size, RED, a + ' class="o"') + T(ch, x+i*step+step/2, y, size, fill, a + ' class="d"')
+    return out
+
+def title(s, y, size):
+    w = sum(GL[CMAP[ord(c)]].width for c in s) * size / FONT["head"].unitsPerEm
+    return H(s, 450 - w/2, y, size)
+
+def hover(name, x, y, size, step):
+    "plain name; decrypts while the cursor is on it"
+    out = f'<g class="nm"><rect x="{x}" y="{y-size}" width="{len(name)*step}" height="{size+6}" fill="transparent"/>'
+    for i, ch in enumerate(name):
+        a = f'font-weight="700" text-anchor="middle" style="animation-delay:{i*.05:.2f}s"'
+        cx = x+i*step+step/2
+        out += T(random.choice(G), cx, y, size, RED, a + ' class="o"') + T(ch, cx, y, size, IVORY, a + ' class="d"')
+    return out + "</g>"
+
+def wrap(s, n):
+    lines = [""]
+    for w in s.split():
+        if lines[-1] and len(lines[-1]) + len(w) >= n: lines.append("")
+        lines[-1] = (lines[-1] + " " + w).strip()
+    return lines[:2]
+
+def prism(x, y, w, h, top=RED, front=DEEP, side="#3d0010", d=8):
+    return (f'<path d="M{x} {y-h}h{w}v{h}h{-w}z" fill="{front}"/><path d="M{x+w} {y-h}l{d} {-d*.6}v{h}l{-d} {d*.6}z" fill="{side}"/>'
+            f'<path d="M{x} {y-h}l{d} {-d*.6}h{w}l{-d} {d*.6}z" fill="{top}"/>')
+
+def cursor(name, color, x, y, i):
+    return (f'<g transform="translate({x} {y})"><g class="c{i}"><path d="M0 0l0 15l4 -4l3 7l3 -1l-3 -7h6z" fill="{color}"/>'
+            f'<rect x="11" y="17" width="{len(name)*7+12}" height="15" fill="{color}"/>' + T(f"[{name}]", 14, 28, 10, BG, 'font-weight="700"') + '</g></g>')
 
 def build(rs, days, commits, prs, avatar):
-    b = header()
-    b += T(f"root@s-os:~# ./build --subject {USER}", 25, 168, 12)
-    for i, job in enumerate(["profile", "projects", "matrix", "telemetry"]):
-        yy, t = 190+i*18, .4+i*.5
-        noise = "".join(random.choice("01{}[]<>#*+-/|") for _ in range(70))
-        b += (T(job, 25, yy, 12, RED) + T(noise, 125, yy, 12, DEEP, f'class="o" style="animation-delay:{t+1}s"')
-              + T("#"*70, 125, yy, 12, RED, f'class="d" style="animation-delay:{t+1}s"') + T("[ DONE ]", 810, yy, 12, IVORY, f'class="d" style="animation-delay:{t+1}s"'))
-    b += '<g transform="translate(0 100)">'
-    # identity
-    b += panel(175, 210, "SUBJECT DOSSIER")
-    x = 45
+    b = title("Sahil Sakolkar", 78, 78) + T("“i want to build what i want to use”", 450, 112, 18, IVORY, 'text-anchor="middle"')
+    b += T(f"root@s-os:~# ./swarm --build README.md --subject {USER}", 25, 145, 12)
+    for i, (job, note) in enumerate([("architect","frames + assets"),("scout","dossier + sweep"),("scraper","telemetry + activity"),("painter","language signals"),("auditor","commit intercepts")]):
+        y = 170+i*18; col = [RED,IVORY,"#e0793a","#d9668a","#d6a33a"][i]
+        noise = "".join(random.choice(G) for _ in range(44))
+        b += T(job, 25, y, 12, col) + T(noise, 110, y, 12, DEEP, 'class="noise"') + T("100%", 450, y, 12, RED) + T("// "+note, 500, y, 12, DIM) + T("[ DONE ]", 815, y, 12)
+    # photo + dossier
+    b += panel(280, 230, "CAM-01 // LIVE", 20, 250) + panel(280, 230, "SUBJECT DOSSIER", 285, 595)
     if avatar:
         mime = "png" if avatar[:4] == b"\x89PNG" else "jpeg"
-        b += f'<image x="45" y="200" width="160" height="160" filter="url(#red)" href="data:image/{mime};base64,{base64.b64encode(avatar).decode()}"/><rect x="45" y="200" width="160" height="160" fill="url(#scan)"/><rect class="sweep" x="45" y="200" width="160" height="2" fill="{IVORY}"/>'
-        x = 235
+        b += f'<image x="55" y="300" width="180" height="180" filter="url(#red)" href="data:image/{mime};base64,{base64.b64encode(avatar).decode()}"/><rect x="55" y="300" width="180" height="180" fill="url(#scan)"/><rect class="scanline" x="55" y="300" width="180" height="2" fill="{IVORY}"/>'
+    b += T(">> FACE LOCK: SUBJECT IDENTIFIED", 40, 500, 11, RED)
     langs = {}
     for r in rs:
         if r["lang"]: langs[r["lang"]] = langs.get(r["lang"], 0) + 1
-    top = sorted(langs.items(), key=lambda p: -p[1])
-    rows = [("role", "AI/ML student | developer"), ("education", "BTech AIML, first year"), ("focus", "agentic AI, automation, web"),
-            ("latest", rs[0]["name"] if rs else "-"), ("languages", ", ".join(n for n, _ in top[:4]) or "-"), ("repos", len(rs))]
-    b += T("@" + USER, x, 215, 16, RED)
-    for i, (k, v) in enumerate(rows):
-        b += T(k.ljust(13, "."), x, 245+i*23, 13, DIM) + T(v, x+115, 245+i*23)
+    top = sorted(langs.items(), key=lambda p: -p[1])[:5]
+    b += T("SAHIL SAKOLKAR", 305, 315, 22, IVORY, 'font-weight="700"') + T("@"+USER, 305, 336, 13, RED) + T('"i want to build what i want to use"', 305, 362, 12, DIM)
+    for i, (k, v) in enumerate([("STATUS","BUILDING | LEARNING | SHIPPING"),("ROLE","AI/ML student | developer"),("EDUCATION","BTech AIML, first year"),("FOCUS","agentic AI, automation, web"),("LAST_TARGET", rs[0]["name"]),("ASSETS", f"{len(rs)} public repos")]):
+        y = 392+i*20; b += T(k.ljust(14,"."), 305, y, 12, DIM) + T(v, 420, y, 12)
     # telemetry
     run = best = 0
     for _, c in days:
         run = run+1 if c else 0; best = max(best, run)
     now = 0
-    for _, c in reversed(days[:-1] if days and not days[-1][1] else days):
+    for _, c in reversed(days[:-1] if not days[-1][1] else days):
         if not c: break
         now += 1
-    stats = [(sum(c for _, c in days) if days else None, "contributions"), (commits, "commits"), (prs, "pull requests"),
-             (f"{now}d" if days else None, "streak now"), (f"{best}d" if days else None, "streak best")]
-    stats = [s for s in stats if s[0] is not None]
-    b += panel(415, 95, "TELEMETRY // LAST 365 DAYS")
-    for i, (v, k) in enumerate(stats):
-        xx = 45 + i*(830/len(stats)); b += T(v, xx, 468, 30, IVORY, 'font-weight="700"') + T("> " + k, xx, 490, 11, RED)
-    # repositories
-    show = rs[:12]
-    y = 540
-    b += panel(y, 30 + len(show)*22, "TRACKED ASSETS")
-    for i, r in enumerate(show):
-        yy = y+30+i*22; d = r["desc"] or "-"
-        b += T(f"{i+1:02}", 40, yy, 12, RED) + T(r["name"][:30], 72, yy, 12) + T(d[:52] + (".." if len(d) > 52 else ""), 305, yy, 12, DIM) + T(r["lang"], 770, yy, 12, DIM)
-    y += 60 + len(show)*22
-    # ASCII character matrix: one identity per project
-    cards = rs[:8]; rows = (len(cards)+3)//4
-    b += panel(y, 20 + rows*150, "CHARACTER MATRIX // PROJECT ID")
-    for n, r in enumerate(cards):
-        cx, cy = 42+(n%4)*210, y+30+(n//4)*150
-        sym = ["01<>", "#@%&", "{}[]", "*+/-"][n%4]
-        for gy in range(7):
-            for gx in range(17):
-                X, Y = gx-8, (gy-3)*2
-                v = [abs(X)+abs(Y), max(abs(X), abs(Y)), (X*X+Y*Y)>>3, X+Y+40][n%4]
-                if v % 4 < 2:
-                    b += T(random.choice(sym), cx+gx*10, cy+gy*15, 12, RED if v%8 < 2 else IVORY, f'class="f" style="animation-delay:{(gx+gy)*.1:.1f}s"')
-        b += T(r["name"][:22], cx, cy+120, 12, RED)
-    y += 50 + rows*150
-    # languages
-    total = sum(langs.values())
-    b += panel(y, 40 + len(top[:5])*26, "SIGNAL ANALYSIS")
-    for i, (n, c) in enumerate(top[:5]):
-        yy = y+44+i*26; w = 600*c/total
-        b += T(n, 45, yy) + f'<rect x="170" y="{yy-11}" width="600" height="12" fill="#262626"/><rect class="grow" x="170" y="{yy-11}" width="{w}" height="12" fill="{RED}"/>' + T(f"{100*c/total:.0f}%", 790, yy)
-    y += 70 + len(top[:5])*26
-    b += panel(y, 85, "TECH ARSENAL")
-    b += T("languages".ljust(13, "."), 45, y+35, 13, DIM) + T("  ".join(f"[{n}]" for n, _ in top), 165, y+35)
-    b += T("platforms".ljust(13, "."), 45, y+62, 13, DIM) + T("[GitHub]  [Vercel]", 165, y+62)
-    y += 115
-    if days:
-        b += panel(y, 220, "ACTIVITY SURVEILLANCE // 3D")
-        first = dt.date.fromisoformat(days[0][0]); peak = max(c for _, c in days) or 1
-        cells = []
-        for d, c in days:
-            off = (dt.date.fromisoformat(d) - first).days + first.isoweekday() % 7
-            cells.append((off//7, off%7, c))
-        for w, j, c in sorted(cells, key=lambda q: (q[1], q[0])):
-            hh = 3 + 50*c/peak if c else 2
-            xx, yy = 110+w*13.5-j*9, y+80+w*1.2+j*9
-            b += (f'<path d="M{xx} {yy-hh}v{hh}l11 1v{-hh}z" fill="{DEEP if c else "#222"}"/><path d="M{xx+11} {yy+1-hh}v{hh}l-7 6v{-hh}z" fill="#3d0010"/>'
-                  f'<path d="M{xx} {yy-hh}l11 1l-7 6l-11 -1z" fill="{RED if c else "#343434"}"/>')
-        y += 250
+    st = [(sum(c for _, c in days),"CONTRIBUTIONS"),(commits,"COMMITS"),(prs,"PULL_REQUESTS"),(f"{now}d","STREAK_NOW"),(f"{best}d","STREAK_BEST")]
+    st = [v for v in st if v[0] is not None]
+    b += panel(535, 85, "TELEMETRY // LAST 365 DAYS")
+    for i, (v, k) in enumerate(st):
+        x = 45+i*830/len(st); b += T(v, x, 585, 28, IVORY, 'font-weight="700"') + T("> "+k, x, 606, 11, RED)
+    # all projects, names decrypting
+    y = 650; h = 30+len(rs)*46
+    b += panel(y, h, f"TRACKED ASSETS // {len(rs)} PUBLIC REPOS")
+    for i, r in enumerate(rs):
+        yy = y+34+i*46; name = r["name"][:24]
+        b += T(f"{i+1:02}", 40, yy, 12, RED) + hover(name, 70, yy, 15, 10)
+        for j, line in enumerate(wrap(r["desc"] or "no description on GitHub", 55)):
+            b += T(line, 330, yy+j*16, 12, DIM)
+        b += T(r["lang"] or "-", 775, yy, 12) + T(r["pushed"][:10], 775, yy+16, 10, RED)
+    y += h+30
+    # 3D language donut + rotating sweep
+    b += panel(y, 220, "SIGNAL ANALYSIS // 3D LANGUAGE MIX", 20, 520) + panel(y, 220, "SWEEP // REPOS", 555, 325)
+    total, off = sum(langs.values()), 0
+    for i, (n, c) in enumerate(top):
+        pct = 100*c/total; col = [RED, IVORY, DEEP, "#8f8a84", "#d9667a"][i]
+        for dy in range(20, -1, -1):
+            b += f'<ellipse cx="170" cy="{y+100+dy}" rx="95" ry="48" fill="none" stroke="{col}" stroke-width="34" pathLength="100" stroke-dasharray="{pct} {100-pct}" stroke-dashoffset="{-off}" opacity="{1 if dy==0 else .4}"/>'
+        off += pct
+        b += f'<rect x="330" y="{y+60+i*26}" width="11" height="11" fill="{col}"/>' + T(f"{n} {pct:.0f}%", 350, y+70+i*26, 13)
+    rings = "".join(f'<circle r="{r}" fill="none" stroke="{DEEP}" stroke-width="1.5" stroke-dasharray="3 5"/>' for r in (40, 80, 120))
+    blips = "".join(f'<g transform="rotate({n*137}) translate({35+n*17%85} 0)"><circle class="blip" r="5" fill="{IVORY}" style="animation-delay:{n*.6}s"/>' + T(n+1, 8, 4, 16, RED) + '</g>' for n in range(len(rs)))
+    sweep = f'<g class="spin"><path d="M0 0L120 0A120 120 0 0 0 85 -85z" fill="{RED}" opacity=".45"/><path d="M0 0H120" stroke="{RED}" stroke-width="3"/></g>'
+    b += f'<g transform="translate(718 {y+115}) scale(1 .62)">{rings}{sweep}{blips}</g>'
+    y += 250
+    # 3D monthly graph
+    months = {}
+    for d, c in days: months[d[:7]] = months.get(d[:7], 0) + c
+    ms = list(months.items())[-12:]; mx = max(v for _, v in ms) or 1
+    b += panel(y, 190, "GROWTH // CONTRIBUTIONS PER MONTH")
+    for i, (m, v) in enumerate(ms):
+        x = 55+i*68; hh = 4+110*v/mx
+        b += f'<g class="rise" style="transform-origin:0 {y+160}px">{prism(x, y+160, 30, hh, d=12)}</g>' + T(v, x+6, y+152-hh-6, 11) + T(m[2:], x, y+178, 10, DIM)
+    y += 220
+    # 3D activity landscape
+    b += panel(y, 280, "ACTIVITY SURVEILLANCE // 53 WEEKS // 3D")
+    first = dt.date.fromisoformat(days[0][0]); peak = max(c for _, c in days) or 1
+    cells = []
+    for d, c in days:
+        o = (dt.date.fromisoformat(d)-first).days + first.isoweekday() % 7
+        cells.append((o % 7, o//7, c))
+    for j, w, c in sorted(cells):
+        x, yy = 135+w*13.6-j*14, y+90+w*1.5+j*13
+        hh = 12+80*c/peak if c else 3
+        b += prism(x, yy, 10, hh, RED if c else "#343434", DEEP if c else "#242424", "#3d0010" if c else "#1a1a1a", 9)
+    y += 310
     log = commits_log()
-    if log:
-        b += panel(y, 25 + len(log)*22, "INTERCEPT LOG // LATEST COMMITS")
-        for i, (d, r, m) in enumerate(log):
-            b += T(f"[{d}] {r[:24]} :: {m[:55]}", 45, y+30+i*22, 12)
-        y += 55 + len(log)*22
-    b += panel(y, 60, "FIELD NOTES // PERSONAL LOG") + T("> awaiting first log entry_", 45, y+36, 13, DIM)
-    y += 90
-    b += panel(y, 85, "TERMINAL") + T("> help     about  projects  arsenal  github  contact", 45, y+33) + T("engineer. innovate. automate.", 45, y+62, 13, RED)
-    y += 115
-    b += T("data: " + dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), 25, y, 11, DIM) + f'<rect class="blink" x="870" y="{y-11}" width="8" height="13" fill="{RED}"/>'
-    b += '</g>'
-    h = y + 120
-    css = ".d{opacity:0;animation:d .1s forwards}.o{animation:o .1s forwards}@keyframes d{to{opacity:1}}@keyframes o{to{opacity:0}}.rain{animation:r linear infinite}@keyframes r{from{transform:translateY(-175px)}to{transform:translateY(160px)}}.sweep{animation:s 3s linear infinite}@keyframes s{to{transform:translateY(158px)}}.grow{transform-origin:170px;animation:g 1.5s ease-out}@keyframes g{from{transform:scaleX(0)}}.f{animation:f 2.4s ease-in-out infinite}@keyframes f{50%{opacity:.2}}.blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.d{opacity:1}.o,.rain{opacity:0}}"
+    b += panel(y, 25+len(log)*22, "INTERCEPT LOG // LATEST COMMITS")
+    for i, (d, r, m) in enumerate(log): b += T(f"[{d}] {r[:24]} :: {m[:55]}", 45, y+30+i*22, 12)
+    y += 55+len(log)*22
+    b += T("DATA LAST CHANGED " + dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), 25, y, 11, DIM)
+    for i, (n, col, x, yy) in enumerate([("architect",RED,340,590),("scout",IVORY,700,760),("scraper","#e0793a",760,y-880),("painter","#d9668a",420,y-640),("auditor","#d6a33a",740,y-70)]):
+        b += cursor(n, col, x, yy, i)
+    h = y+20
+    css = (".o{opacity:0}.nm{cursor:crosshair}.nm:hover .o{animation:o .5s backwards}.nm:hover .d{animation:d .5s backwards}@keyframes o{0%,99%{opacity:1}100%{opacity:0}}@keyframes d{0%,99%{opacity:0}100%{opacity:1}}"
+           ".spin{animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.blip{animation:bl 2s infinite}@keyframes bl{50%{opacity:.25}}"
+           ".scanline{animation:sl 3s linear infinite}@keyframes sl{to{transform:translateY(178px)}}.rise{animation:ri 1.6s ease-out}@keyframes ri{from{transform:scaleY(0)}}"
+           + "".join(f".c{i}{{animation:c{i} {7+i}s ease-in-out infinite alternate}}@keyframes c{i}{{33%{{transform:translate({dx}px,{dy}px)}}66%{{transform:translate({-dy}px,{dx//3}px)}}}}" for i, (dx, dy) in enumerate([(110,30),(-150,50),(-90,-40),(130,-30),(-200,-20)]))
+           + "@media(prefers-reduced-motion:reduce){*{animation:none!important}}")
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 {h}" width="900" height="{h}" font-family="ui-monospace,Menlo,Consolas,monospace"><style>{css}</style>'
-           f'<defs><clipPath id="head"><rect x="10" y="10" width="880" height="140"/></clipPath><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="{BG}" opacity=".45"/></pattern>'
-           '<filter id="red"><feColorMatrix type="matrix" values=".25 .6 .1 0 0  .02 .06 .01 0 0  .05 .12 .02 0 0  0 0 0 1 0"/></filter></defs>'
+           f'<defs><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="{BG}" opacity=".45"/></pattern>'
+           '<filter id="red"><feColorMatrix type="matrix" values=".3 .65 .12 0 0  .02 .06 .01 0 0  .05 .1 .02 0 0  0 0 0 1 0"/></filter></defs>'
            f'<rect width="900" height="{h}" fill="{BG}"/>{b}</svg>')
     (ROOT/"assets/sos/watch.svg").write_text(svg, encoding="utf-8")
-    (ROOT/"README.md").write_text(f'<img src="assets/sos/watch.svg" width="100%" alt="Sahil Sakolkar: i want to build what i want to use">\n\n<p align="center"><a href="https://simpplysahil.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/sahil-sakolkar-20am1508">LinkedIn</a> · <a href="https://www.instagram.com/_simpplysahil/">Instagram</a> · <a href="mailto:sahilsakolkar000@gmail.com">Email</a></p>\n', encoding="utf-8")
 
 rs, days = repos(), contributions()
 if not rs or not days: raise SystemExit("GitHub data unavailable; kept the previous build.")
 build(rs, days, count("commits", f"author:{USER}"), count("issues", f"author:{USER}+type:pr"), get(f"https://github.com/{USER}.png?size=320"))
 print("repos", len(rs), "days", len(days), "total", sum(c for _, c in days))
+
+URL = "https://iamsahilsakolkar.github.io/IAMSahilSakolkar/"
+(ROOT/"README.md").write_text(f'<a href="{URL}"><img src="assets/sos/watch.svg" width="100%" alt="Sahil Sakolkar: i want to build what i want to use"></a>\n\n'
+    f'<p align="center"><a href="{URL}">Open the interactive version</a> · <a href="https://simpplysahil.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/sahil-sakolkar-20am1508">LinkedIn</a> · <a href="https://www.instagram.com/_simpplysahil/">Instagram</a> · <a href="mailto:sahilsakolkar000@gmail.com">Email</a></p>\n', encoding="utf-8")
+page = ROOT/"docs/index.html"
+data = json.dumps({"repos": rs, "days": days, "log": commits_log()}).replace("</", "<\\/")
+page.write_text(re.sub(r"const D=.*?,\$=s=>", lambda m: "const D=" + data + ",$=s=>", page.read_text(encoding="utf-8"), count=1), encoding="utf-8")
